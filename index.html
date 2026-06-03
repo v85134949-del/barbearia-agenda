@@ -1,0 +1,1023 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Barbearia Agenda Pro</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;600&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.5.0/dist/tabler-icons.min.css" />
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --gold: #c9a84c;
+    --gold-light: #e8c97a;
+    --gold-dim: rgba(201,168,76,0.12);
+    --dark: #111110;
+    --dark2: #1c1b19;
+    --dark3: #252420;
+    --dark4: #2f2e2b;
+    --border: rgba(201,168,76,0.18);
+    --border-soft: rgba(255,255,255,0.06);
+    --text: #f0ede8;
+    --text2: #a8a49c;
+    --text3: #6b6860;
+    --radius: 10px;
+    --radius-lg: 14px;
+    --success-bg: rgba(52,211,153,0.1);
+    --success: #34d399;
+    --warning-bg: rgba(251,191,36,0.1);
+    --warning: #fbbf24;
+    --danger-bg: rgba(248,113,113,0.1);
+    --danger: #f87171;
+  }
+
+  html { font-size: 15px; }
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--dark);
+    color: var(--text);
+    min-height: 100vh;
+    line-height: 1.6;
+  }
+
+  /* ── LAYOUT ── */
+  .shell { display: flex; min-height: 100vh; }
+
+  .sidebar {
+    width: 220px;
+    min-width: 220px;
+    background: var(--dark2);
+    border-right: 1px solid var(--border-soft);
+    display: flex;
+    flex-direction: column;
+    padding: 1.5rem 0;
+    position: sticky;
+    top: 0;
+    height: 100vh;
+  }
+
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 0 1.25rem 1.5rem;
+    border-bottom: 1px solid var(--border-soft);
+    margin-bottom: 1rem;
+  }
+  .brand-icon {
+    width: 36px; height: 36px;
+    background: var(--gold);
+    border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+    color: var(--dark);
+    font-size: 18px;
+    flex-shrink: 0;
+  }
+  .brand-name { font-family: 'Playfair Display', serif; font-size: 15px; color: var(--text); line-height: 1.2; }
+  .brand-sub  { font-size: 11px; color: var(--text3); margin-top: 1px; }
+
+  .nav { flex: 1; padding: 0 0.75rem; }
+  .nav-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 9px 12px;
+    border-radius: var(--radius);
+    color: var(--text2);
+    font-size: 13.5px;
+    cursor: pointer;
+    transition: all 0.15s;
+    margin-bottom: 2px;
+    border: none;
+    background: none;
+    width: 100%;
+    text-align: left;
+    font-family: 'DM Sans', sans-serif;
+  }
+  .nav-item i { font-size: 17px; flex-shrink: 0; }
+  .nav-item:hover { background: var(--dark3); color: var(--text); }
+  .nav-item.active { background: var(--gold-dim); color: var(--gold); border: 1px solid var(--border); }
+
+  .nav-section {
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: var(--text3);
+    padding: 12px 12px 4px;
+    font-weight: 500;
+  }
+
+  .api-status {
+    margin: 0 0.75rem;
+    padding: 10px 12px;
+    border-radius: var(--radius);
+    background: var(--dark3);
+    border: 1px solid var(--border-soft);
+  }
+  .api-dot { width: 7px; height: 7px; border-radius: 50%; display: inline-block; margin-right: 6px; }
+  .api-dot.online  { background: var(--success); box-shadow: 0 0 6px var(--success); }
+  .api-dot.offline { background: var(--danger); }
+  .api-label { font-size: 12px; color: var(--text2); }
+
+  .main { flex: 1; overflow-y: auto; }
+  .topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 1rem 1.5rem;
+    border-bottom: 1px solid var(--border-soft);
+    background: var(--dark);
+    position: sticky;
+    top: 0;
+    z-index: 10;
+  }
+  .topbar-title { font-family: 'Playfair Display', serif; font-size: 20px; color: var(--text); }
+  .topbar-sub { font-size: 12px; color: var(--text3); margin-top: 2px; }
+
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 8px 16px;
+    border-radius: var(--radius);
+    font-size: 13px;
+    font-family: 'DM Sans', sans-serif;
+    cursor: pointer;
+    border: none;
+    transition: all 0.15s;
+    font-weight: 500;
+  }
+  .btn i { font-size: 15px; }
+  .btn-gold { background: var(--gold); color: var(--dark); }
+  .btn-gold:hover { background: var(--gold-light); }
+  .btn-ghost { background: var(--dark3); color: var(--text2); border: 1px solid var(--border-soft); }
+  .btn-ghost:hover { color: var(--text); border-color: var(--border); }
+  .btn-danger { background: var(--danger-bg); color: var(--danger); border: 1px solid rgba(248,113,113,0.25); }
+  .btn-success { background: var(--success-bg); color: var(--success); border: 1px solid rgba(52,211,153,0.25); }
+  .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+  .btn-full { width: 100%; justify-content: center; padding: 11px; font-size: 14px; }
+
+  .content { padding: 1.5rem; max-width: 900px; }
+
+  /* ── TABS ── */
+  .tab { display: none; }
+  .tab.active { display: block; }
+
+  /* ── METRICS ── */
+  .metrics { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 1.5rem; }
+  .metric {
+    background: var(--dark2);
+    border: 1px solid var(--border-soft);
+    border-radius: var(--radius-lg);
+    padding: 1rem 1.1rem;
+  }
+  .metric-label { font-size: 11px; text-transform: uppercase; letter-spacing: 0.5px; color: var(--text3); margin-bottom: 6px; }
+  .metric-value { font-size: 26px; font-weight: 500; color: var(--text); font-family: 'Playfair Display', serif; line-height: 1; }
+  .metric-sub { font-size: 11px; color: var(--text3); margin-top: 5px; }
+  .metric-sub.up   { color: var(--success); }
+  .metric-sub.down { color: var(--danger); }
+
+  /* ── CARD ── */
+  .card {
+    background: var(--dark2);
+    border: 1px solid var(--border-soft);
+    border-radius: var(--radius-lg);
+    margin-bottom: 1rem;
+  }
+  .card-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 1rem 1.25rem;
+    border-bottom: 1px solid var(--border-soft);
+  }
+  .card-title {
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--text);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .card-title i { font-size: 16px; color: var(--gold); }
+  .card-body { padding: 1.25rem; }
+
+  /* ── FORM ── */
+  .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .form-grid-3 { grid-template-columns: 1fr 1fr 1fr; }
+  .field { display: flex; flex-direction: column; gap: 5px; }
+  .field.full { grid-column: 1 / -1; }
+  .field label { font-size: 12px; color: var(--text3); font-weight: 500; text-transform: uppercase; letter-spacing: 0.4px; }
+  .field input, .field select, .field textarea {
+    background: var(--dark3);
+    border: 1px solid var(--border-soft);
+    border-radius: var(--radius);
+    padding: 9px 12px;
+    color: var(--text);
+    font-size: 14px;
+    font-family: 'DM Sans', sans-serif;
+    outline: none;
+    transition: border-color 0.15s;
+  }
+  .field input:focus, .field select:focus, .field textarea:focus {
+    border-color: var(--gold);
+  }
+  .field input::placeholder { color: var(--text3); }
+  .field select option { background: var(--dark3); }
+
+  /* ── PREVIEW WHATSAPP ── */
+  .wa-preview {
+    background: #0b1f0f;
+    border: 1px solid rgba(37,211,102,0.2);
+    border-radius: var(--radius-lg);
+    padding: 1rem 1.25rem;
+    margin-top: 1rem;
+  }
+  .wa-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 11px;
+    color: #25d366;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    margin-bottom: 8px;
+    font-weight: 500;
+  }
+  .wa-badge i { font-size: 14px; }
+  .wa-text {
+    font-size: 13.5px;
+    color: #d0f0d0;
+    white-space: pre-line;
+    line-height: 1.65;
+    font-family: 'DM Sans', sans-serif;
+  }
+  .wa-text strong { color: #fff; }
+
+  /* ── AGENDA LIST ── */
+  .filter-bar { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 1rem; }
+  .filter-chip {
+    padding: 5px 13px;
+    border-radius: 20px;
+    font-size: 12px;
+    border: 1px solid var(--border-soft);
+    background: transparent;
+    color: var(--text3);
+    cursor: pointer;
+    transition: all 0.15s;
+    font-family: 'DM Sans', sans-serif;
+  }
+  .filter-chip.active, .filter-chip:hover { background: var(--gold-dim); color: var(--gold); border-color: var(--border); }
+
+  .appt-list { display: flex; flex-direction: column; gap: 6px; }
+  .appt-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 14px;
+    background: var(--dark3);
+    border: 1px solid var(--border-soft);
+    border-radius: var(--radius);
+    transition: border-color 0.15s;
+  }
+  .appt-item:hover { border-color: var(--border); }
+
+  .appt-time-box {
+    background: var(--dark4);
+    border-radius: 7px;
+    padding: 6px 10px;
+    text-align: center;
+    min-width: 54px;
+  }
+  .appt-time-h { font-family: 'Playfair Display', serif; font-size: 16px; color: var(--text); line-height: 1; }
+  .appt-time-d { font-size: 10px; color: var(--text3); margin-top: 2px; }
+
+  .appt-info { flex: 1; min-width: 0; }
+  .appt-name { font-size: 14px; font-weight: 500; color: var(--text); }
+  .appt-detail { font-size: 12px; color: var(--text3); margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+  .badge {
+    font-size: 11px;
+    padding: 3px 9px;
+    border-radius: 20px;
+    font-weight: 500;
+    white-space: nowrap;
+  }
+  .badge-confirmed { background: var(--success-bg); color: var(--success); }
+  .badge-pending   { background: var(--warning-bg); color: var(--warning); }
+  .badge-cancelled { background: var(--danger-bg); color: var(--danger); }
+  .badge-auto      { background: var(--dark4); color: var(--text3); }
+
+  .appt-actions { display: flex; gap: 5px; }
+  .icon-btn {
+    width: 30px; height: 30px;
+    border: 1px solid var(--border-soft);
+    background: transparent;
+    border-radius: 7px;
+    cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    color: var(--text3);
+    transition: all 0.15s;
+  }
+  .icon-btn:hover { background: var(--dark4); color: var(--text); border-color: var(--border); }
+  .icon-btn i { font-size: 14px; }
+
+  /* ── TIMELINE ── */
+  .timeline { display: flex; flex-direction: column; gap: 2px; }
+  .slot-row { display: flex; align-items: center; gap: 10px; padding: 4px 0; }
+  .slot-hr { font-size: 11px; color: var(--text3); min-width: 42px; font-variant-numeric: tabular-nums; }
+  .slot-bar {
+    flex: 1;
+    height: 32px;
+    border-radius: 6px;
+    display: flex;
+    align-items: center;
+    padding: 0 12px;
+    font-size: 12.5px;
+    font-weight: 500;
+    cursor: default;
+  }
+  .slot-busy  { background: var(--gold); color: var(--dark); }
+  .slot-wait  { background: var(--dark4); color: var(--text2); border: 1px dashed var(--border); }
+  .slot-free  { background: transparent; color: var(--text3); border: 1px dashed rgba(255,255,255,0.07); }
+  .slot-free:hover { border-color: var(--border); cursor: pointer; color: var(--gold); }
+
+  /* ── TOGGLE ── */
+  .toggle-list { display: flex; flex-direction: column; }
+  .toggle-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 12px 0;
+    border-bottom: 1px solid var(--border-soft);
+  }
+  .toggle-item:last-child { border-bottom: none; }
+  .toggle-label { font-size: 14px; color: var(--text); }
+  .toggle-sub   { font-size: 12px; color: var(--text3); margin-top: 2px; }
+
+  .toggle { position: relative; width: 38px; height: 21px; flex-shrink: 0; }
+  .toggle input { opacity: 0; width: 0; height: 0; }
+  .tog-slider {
+    position: absolute; inset: 0;
+    background: var(--dark4);
+    border: 1px solid var(--border-soft);
+    border-radius: 21px;
+    cursor: pointer;
+    transition: 0.2s;
+  }
+  .tog-slider::before {
+    content: '';
+    position: absolute;
+    width: 15px; height: 15px;
+    left: 2px; top: 2px;
+    background: var(--text3);
+    border-radius: 50%;
+    transition: 0.2s;
+  }
+  .toggle input:checked + .tog-slider { background: var(--gold-dim); border-color: var(--border); }
+  .toggle input:checked + .tog-slider::before { transform: translateX(17px); background: var(--gold); }
+
+  /* ── TOAST ── */
+  #toast {
+    position: fixed; bottom: 24px; right: 24px;
+    background: var(--dark2);
+    border: 1px solid var(--border);
+    color: var(--gold);
+    padding: 11px 18px;
+    border-radius: var(--radius);
+    font-size: 13px;
+    font-weight: 500;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    opacity: 0;
+    transform: translateY(10px);
+    transition: all 0.25s;
+    pointer-events: none;
+    z-index: 9999;
+  }
+  #toast.show { opacity: 1; transform: translateY(0); }
+  #toast i { font-size: 16px; }
+
+  /* ── LOADING ── */
+  .spinner { display: inline-block; width: 14px; height: 14px; border: 2px solid var(--dark4); border-top-color: var(--gold); border-radius: 50%; animation: spin 0.6s linear infinite; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  .empty { text-align: center; padding: 2.5rem 1rem; color: var(--text3); }
+  .empty i { font-size: 36px; display: block; margin-bottom: 10px; opacity: 0.3; }
+  .empty p { font-size: 14px; }
+
+  /* ── CONFIGURAÇÕES URL ── */
+  .url-input-wrap { position: relative; }
+  .url-input-wrap input { padding-right: 80px; font-family: monospace; font-size: 13px; }
+  .url-save-btn {
+    position: absolute; right: 4px; top: 50%; transform: translateY(-50%);
+    padding: 5px 11px;
+    background: var(--gold);
+    color: var(--dark);
+    border: none;
+    border-radius: 7px;
+    font-size: 12px;
+    font-weight: 500;
+    cursor: pointer;
+    font-family: 'DM Sans', sans-serif;
+  }
+
+  @media (max-width: 768px) {
+    .sidebar { display: none; }
+    .metrics { grid-template-columns: 1fr 1fr; }
+    .form-grid { grid-template-columns: 1fr; }
+    .form-grid.form-grid-3 { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<div class="shell">
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="brand-icon"><i class="ti ti-cut"></i></div>
+      <div>
+        <div class="brand-name" id="sidebar-nome">Barbearia</div>
+        <div class="brand-sub">Agenda Pro</div>
+      </div>
+    </div>
+
+    <nav class="nav">
+      <div class="nav-section">Principal</div>
+      <button class="nav-item active" data-tab="dashboard"><i class="ti ti-layout-dashboard"></i>Painel</button>
+      <button class="nav-item" data-tab="novo"><i class="ti ti-calendar-plus"></i>Novo agendamento</button>
+      <button class="nav-item" data-tab="agenda"><i class="ti ti-list"></i>Agenda</button>
+
+      <div class="nav-section" style="margin-top:8px">Sistema</div>
+      <button class="nav-item" data-tab="automacoes"><i class="ti ti-robot"></i>Automações</button>
+      <button class="nav-item" data-tab="config"><i class="ti ti-settings"></i>Configurações</button>
+    </nav>
+
+    <div class="api-status">
+      <span class="api-dot offline" id="api-dot"></span>
+      <span class="api-label" id="api-label">Verificando API...</span>
+    </div>
+  </aside>
+
+  <!-- MAIN -->
+  <div class="main">
+    <!-- TOPBAR -->
+    <div class="topbar">
+      <div>
+        <div class="topbar-title" id="topbar-title">Painel</div>
+        <div class="topbar-sub" id="topbar-sub">Visão geral de hoje</div>
+      </div>
+      <button class="btn btn-gold" onclick="showTab('novo')">
+        <i class="ti ti-plus"></i>Agendar
+      </button>
+    </div>
+
+    <!-- CONTENT -->
+    <div class="content">
+
+      <!-- ── PAINEL ── -->
+      <div id="tab-dashboard" class="tab active">
+        <div class="metrics" id="metrics-grid">
+          <div class="metric"><div class="metric-label">Hoje</div><div class="metric-value" id="m-hoje">–</div><div class="metric-sub">agendamentos</div></div>
+          <div class="metric"><div class="metric-label">Confirmados</div><div class="metric-value" id="m-conf">–</div><div class="metric-sub up" id="m-conf-pct">–</div></div>
+          <div class="metric"><div class="metric-label">Esta semana</div><div class="metric-value" id="m-semana">–</div><div class="metric-sub">atendimentos</div></div>
+          <div class="metric"><div class="metric-label">Taxa de faltas</div><div class="metric-value" id="m-faltas">–</div><div class="metric-sub">cancelamentos</div></div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <span class="card-title"><i class="ti ti-clock"></i>Linha do tempo — hoje</span>
+            <button class="btn btn-ghost" onclick="carregarTimeline()"><i class="ti ti-refresh"></i>Atualizar</button>
+          </div>
+          <div class="card-body">
+            <div class="timeline" id="timeline-hoje"><div class="empty"><i class="ti ti-loader"></i><p>Carregando...</p></div></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <span class="card-title"><i class="ti ti-brand-whatsapp"></i>Lembretes recentes</span>
+          </div>
+          <div class="card-body">
+            <div id="lembretes-panel">
+              <div class="empty"><i class="ti ti-message-dots"></i><p>Nenhum lembrete enviado ainda hoje.</p></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ── NOVO AGENDAMENTO ── -->
+      <div id="tab-novo" class="tab">
+        <div class="card">
+          <div class="card-header">
+            <span class="card-title"><i class="ti ti-user-plus"></i>Dados do cliente</span>
+          </div>
+          <div class="card-body">
+            <div class="form-grid" style="margin-bottom:12px">
+              <div class="field">
+                <label>Nome completo</label>
+                <input id="f-nome" type="text" placeholder="Ex: João da Silva" />
+              </div>
+              <div class="field">
+                <label>WhatsApp</label>
+                <input id="f-tel" type="tel" placeholder="(11) 9 9999-9999" />
+              </div>
+              <div class="field">
+                <label>Data</label>
+                <input id="f-data" type="date" />
+              </div>
+              <div class="field">
+                <label>Horário</label>
+                <select id="f-hora"></select>
+              </div>
+              <div class="field">
+                <label>Barbeiro</label>
+                <select id="f-barbeiro"></select>
+              </div>
+              <div class="field">
+                <label>Serviço</label>
+                <select id="f-servico"></select>
+              </div>
+            </div>
+            <button class="btn btn-gold btn-full" id="btn-agendar" onclick="criarAgendamento()">
+              <i class="ti ti-send"></i>Confirmar e enviar WhatsApp
+            </button>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <span class="card-title"><i class="ti ti-brand-whatsapp"></i>Prévia da mensagem automática</span>
+          </div>
+          <div class="card-body">
+            <div class="wa-preview">
+              <div class="wa-badge"><i class="ti ti-brand-whatsapp"></i>Mensagem enviada ao cliente</div>
+              <div class="wa-text" id="wa-preview-text">Preencha os campos acima para ver a prévia.</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ── AGENDA ── -->
+      <div id="tab-agenda" class="tab">
+        <div class="filter-bar">
+          <button class="filter-chip active" onclick="filtrarAgenda('todos',this)">Todos</button>
+          <button class="filter-chip" onclick="filtrarAgenda('confirmado',this)">Confirmados</button>
+          <button class="filter-chip" onclick="filtrarAgenda('pendente',this)">Pendentes</button>
+          <button class="filter-chip" onclick="filtrarAgenda('cancelado',this)">Cancelados</button>
+          <button class="filter-chip" onclick="filtrarAgenda('cancelado_automatico',this)">Liberados</button>
+        </div>
+        <div class="appt-list" id="agenda-list">
+          <div class="empty"><i class="ti ti-loader"></i><p>Carregando...</p></div>
+        </div>
+      </div>
+
+      <!-- ── AUTOMAÇÕES ── -->
+      <div id="tab-automacoes" class="tab">
+        <div class="card">
+          <div class="card-header">
+            <span class="card-title"><i class="ti ti-robot"></i>Automações de WhatsApp</span>
+            <button class="btn btn-ghost" onclick="salvarAutomacoes()"><i class="ti ti-device-floppy"></i>Salvar</button>
+          </div>
+          <div class="card-body">
+            <div class="toggle-list">
+              <div class="toggle-item">
+                <div><div class="toggle-label">Confirmação ao agendar</div><div class="toggle-sub">Envia mensagem ao criar o agendamento pedindo SIM/NÃO</div></div>
+                <label class="toggle"><input type="checkbox" id="tog-confirmacao" checked><span class="tog-slider"></span></label>
+              </div>
+              <div class="toggle-item">
+                <div><div class="toggle-label">Lembrete 24h antes</div><div class="toggle-sub">Avisa o cliente no dia anterior com opção de cancelar</div></div>
+                <label class="toggle"><input type="checkbox" id="tog-h24" checked><span class="tog-slider"></span></label>
+              </div>
+              <div class="toggle-item">
+                <div><div class="toggle-label">Lembrete 2h antes</div><div class="toggle-sub">Lembrete final antes do horário</div></div>
+                <label class="toggle"><input type="checkbox" id="tog-h2" checked><span class="tog-slider"></span></label>
+              </div>
+              <div class="toggle-item">
+                <div><div class="toggle-label">Liberar sem confirmação</div><div class="toggle-sub">Cancela automaticamente se o cliente não responder em 4h</div></div>
+                <label class="toggle"><input type="checkbox" id="tog-liberar" checked><span class="tog-slider"></span></label>
+              </div>
+              <div class="toggle-item">
+                <div><div class="toggle-label">Lista de espera</div><div class="toggle-sub">Notifica o próximo da fila quando há cancelamento</div></div>
+                <label class="toggle"><input type="checkbox" id="tog-espera"><span class="tog-slider"></span></label>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ── CONFIGURAÇÕES ── -->
+      <div id="tab-config" class="tab">
+        <div class="card">
+          <div class="card-header">
+            <span class="card-title"><i class="ti ti-plug"></i>Conexão com a API</span>
+          </div>
+          <div class="card-body">
+            <p style="font-size:13px;color:var(--text3);margin-bottom:14px;line-height:1.7">
+              O backend roda localmente. Informe o endereço abaixo. Para produção, use um serviço como <strong style="color:var(--text2)">Railway</strong>, <strong style="color:var(--text2)">Render</strong> ou <strong style="color:var(--text2)">VPS própria</strong>.
+            </p>
+            <div class="field" style="margin-bottom:12px">
+              <label>URL do backend</label>
+              <div class="url-input-wrap">
+                <input id="cfg-api-url" type="text" value="http://localhost:3001" />
+                <button class="url-save-btn" onclick="salvarApiUrl()">Salvar</button>
+              </div>
+            </div>
+            <button class="btn btn-ghost" onclick="testarConexao()"><i class="ti ti-wifi"></i>Testar conexão</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <span class="card-title"><i class="ti ti-clock"></i>Horário de funcionamento</span>
+            <button class="btn btn-ghost" onclick="salvarConfig()"><i class="ti ti-device-floppy"></i>Salvar</button>
+          </div>
+          <div class="card-body">
+            <div class="form-grid form-grid-3">
+              <div class="field"><label>Abertura</label><input id="cfg-abertura" type="time" value="09:00" /></div>
+              <div class="field"><label>Fechamento</label><input id="cfg-fechamento" type="time" value="18:00" /></div>
+              <div class="field"><label>Duração do slot</label>
+                <select id="cfg-slot"><option value="30">30 min</option><option value="45">45 min</option><option value="60">60 min</option></select>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <span class="card-title"><i class="ti ti-terminal"></i>Instruções de instalação</span>
+          </div>
+          <div class="card-body">
+            <p style="font-size:13px;color:var(--text3);margin-bottom:12px">Execute os comandos abaixo para iniciar o backend:</p>
+            <pre style="background:var(--dark3);border:1px solid var(--border-soft);border-radius:8px;padding:14px;font-size:12px;color:#a8f0c0;line-height:1.8;overflow-x:auto">cd backend
+cp .env.example .env
+# Edite .env com suas credenciais da Z-API
+npm install
+npm start</pre>
+            <p style="font-size:12px;color:var(--text3);margin-top:10px">
+              Após iniciar, configure o webhook na Z-API apontando para:<br>
+              <code style="background:var(--dark4);padding:2px 6px;border-radius:4px;font-size:12px;color:var(--gold)">http://SEU_IP:3001/webhook</code>
+            </p>
+          </div>
+        </div>
+      </div>
+
+    </div><!-- /content -->
+  </div><!-- /main -->
+</div><!-- /shell -->
+
+<div id="toast"><i class="ti ti-check"></i><span id="toast-msg">OK</span></div>
+
+<script>
+// ── CONFIG ────────────────────────────────────────────────────────────────────
+let API = localStorage.getItem('barbearia_api') || 'http://localhost:3001';
+let filtroAtual = 'todos';
+let configGlobal = null;
+
+document.getElementById('cfg-api-url').value = API;
+
+// ── UTILS ─────────────────────────────────────────────────────────────────────
+const pad = n => String(n).padStart(2,'0');
+
+function hoje() {
+  const d = new Date();
+  return `${pad(d.getDate())}/${pad(d.getMonth()+1)}/${d.getFullYear()}`;
+}
+
+function toast(msg, ok=true) {
+  const t = document.getElementById('toast');
+  const icon = t.querySelector('i');
+  icon.className = ok ? 'ti ti-check' : 'ti ti-alert-triangle';
+  document.getElementById('toast-msg').textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 3000);
+}
+
+async function api(path, opts={}) {
+  try {
+    const res = await fetch(API + path, {
+      headers: { 'Content-Type': 'application/json' },
+      ...opts
+    });
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    return await res.json();
+  } catch(e) {
+    console.error('API erro:', e.message);
+    return null;
+  }
+}
+
+// ── NAVEGAÇÃO ─────────────────────────────────────────────────────────────────
+const tabTitles = {
+  dashboard:  ['Painel', 'Visão geral de hoje'],
+  novo:       ['Novo agendamento', 'Preencha os dados do cliente'],
+  agenda:     ['Agenda', 'Todos os agendamentos'],
+  automacoes: ['Automações', 'Regras de WhatsApp'],
+  config:     ['Configurações', 'API e horários'],
+};
+
+function showTab(name) {
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(b => b.classList.remove('active'));
+  document.getElementById('tab-'+name).classList.add('active');
+  document.querySelector(`[data-tab="${name}"]`)?.classList.add('active');
+  const [title, sub] = tabTitles[name] || [name, ''];
+  document.getElementById('topbar-title').textContent = title;
+  document.getElementById('topbar-sub').textContent = sub;
+  if (name === 'dashboard') { carregarStats(); carregarTimeline(); }
+  if (name === 'agenda') carregarAgenda();
+  if (name === 'automacoes') carregarToggles();
+  if (name === 'config') carregarConfigForm();
+}
+
+document.querySelectorAll('.nav-item').forEach(btn => {
+  btn.addEventListener('click', () => showTab(btn.dataset.tab));
+});
+
+// ── STATUS DA API ─────────────────────────────────────────────────────────────
+async function checarStatus() {
+  const dot   = document.getElementById('api-dot');
+  const label = document.getElementById('api-label');
+  const data  = await api('/stats');
+  if (data) {
+    dot.className = 'api-dot online';
+    label.textContent = 'API online';
+  } else {
+    dot.className = 'api-dot offline';
+    label.textContent = 'API offline';
+  }
+}
+
+// ── STATS ─────────────────────────────────────────────────────────────────────
+async function carregarStats() {
+  const d = await api('/stats');
+  if (!d) { toast('API offline — verifique o backend', false); return; }
+  document.getElementById('m-hoje').textContent    = d.hoje;
+  document.getElementById('m-conf').textContent    = d.confirmados;
+  document.getElementById('m-semana').textContent  = d.semana;
+  document.getElementById('m-faltas').textContent  = d.taxaFalta + '%';
+  const pct = document.getElementById('m-conf-pct');
+  pct.textContent = d.taxaConfirmacao + '% de confirmação';
+  pct.className = 'metric-sub ' + (d.taxaConfirmacao >= 70 ? 'up' : 'down');
+}
+
+// ── TIMELINE ─────────────────────────────────────────────────────────────────
+async function carregarTimeline() {
+  const el = document.getElementById('timeline-hoje');
+  el.innerHTML = '<div class="empty"><i class="ti ti-loader"></i><p>Carregando...</p></div>';
+
+  const hojeStr = hoje();
+  const [disp, ags] = await Promise.all([
+    api(`/disponibilidade?data=${hojeStr}`),
+    api('/agendamentos')
+  ]);
+
+  if (!disp || !ags) { el.innerHTML = '<div class="empty"><i class="ti ti-wifi-off"></i><p>API offline</p></div>'; return; }
+
+  const agHoje = ags.filter(a => a.data === hojeStr && ['pendente','confirmado'].includes(a.status));
+  const agMap  = {};
+  agHoje.forEach(a => { agMap[a.hora] = a; });
+
+  el.innerHTML = disp.slots.map(slot => {
+    const ag = agMap[slot];
+    if (ag) {
+      const cls = ag.status === 'confirmado' ? 'slot-busy' : 'slot-wait';
+      const icon = ag.status === 'confirmado' ? '✓' : '⏳';
+      return `<div class="slot-row"><span class="slot-hr">${slot}</span><div class="slot-bar ${cls}">${icon} ${ag.nome} — ${ag.servico}</div></div>`;
+    }
+    return `<div class="slot-row"><span class="slot-hr">${slot}</span><div class="slot-bar slot-free" onclick="agendarRapido('${slot}')">+ Disponível</div></div>`;
+  }).join('');
+}
+
+function agendarRapido(hora) {
+  document.getElementById('f-hora').value = hora;
+  showTab('novo');
+}
+
+// ── AGENDA ───────────────────────────────────────────────────────────────────
+let todosAgendamentos = [];
+
+async function carregarAgenda() {
+  const el = document.getElementById('agenda-list');
+  el.innerHTML = '<div class="empty"><i class="ti ti-loader"></i><p>Carregando...</p></div>';
+  const data = await api('/agendamentos');
+  if (!data) { el.innerHTML = '<div class="empty"><i class="ti ti-wifi-off"></i><p>API offline</p></div>'; return; }
+  todosAgendamentos = data.sort((a,b) => (a.data+a.hora).localeCompare(b.data+b.hora)).reverse();
+  renderAgenda();
+}
+
+function renderAgenda() {
+  const el = document.getElementById('agenda-list');
+  const filtrado = filtroAtual === 'todos' ? todosAgendamentos : todosAgendamentos.filter(a => a.status === filtroAtual);
+  if (!filtrado.length) { el.innerHTML = '<div class="empty"><i class="ti ti-calendar-off"></i><p>Nenhum agendamento encontrado.</p></div>'; return; }
+  el.innerHTML = filtrado.map(a => {
+    const badgeMap = { confirmado:'badge-confirmed', pendente:'badge-pending', cancelado:'badge-cancelled', cancelado_automatico:'badge-auto' };
+    const labelMap = { confirmado:'Confirmado', pendente:'Aguardando', cancelado:'Cancelado', cancelado_automatico:'Liberado auto' };
+    const badge = badgeMap[a.status]||'badge-auto';
+    const label = labelMap[a.status]||a.status;
+    const btnConfirmar = a.status === 'pendente' ? `<button class="icon-btn" title="Confirmar" onclick="mudarStatus('${a.id}','confirmado')"><i class="ti ti-check"></i></button>` : '';
+    const btnCancelar  = !['cancelado','cancelado_automatico'].includes(a.status) ? `<button class="icon-btn" title="Cancelar" onclick="mudarStatus('${a.id}','cancelado')"><i class="ti ti-x"></i></button>` : '';
+    return `<div class="appt-item" id="ag-${a.id}">
+      <div class="appt-time-box"><div class="appt-time-h">${a.hora}</div><div class="appt-time-d">${a.data}</div></div>
+      <div class="appt-info"><div class="appt-name">${a.nome}</div><div class="appt-detail">${a.servico} · ${a.barbeiro} · ${a.telefone}</div></div>
+      <span class="badge ${badge}">${label}</span>
+      <div class="appt-actions">${btnConfirmar}${btnCancelar}</div>
+    </div>`;
+  }).join('');
+}
+
+function filtrarAgenda(f, btn) {
+  filtroAtual = f;
+  document.querySelectorAll('.filter-chip').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  renderAgenda();
+}
+
+async function mudarStatus(id, status) {
+  const data = await api(`/agendamentos/${id}`, { method:'PATCH', body: JSON.stringify({status}) });
+  if (data) {
+    const idx = todosAgendamentos.findIndex(a => a.id === id);
+    if (idx !== -1) todosAgendamentos[idx].status = status;
+    renderAgenda();
+    toast(status === 'confirmado' ? 'Agendamento confirmado!' : 'Agendamento cancelado.');
+  } else toast('Erro ao atualizar', false);
+}
+
+// ── NOVO AGENDAMENTO ─────────────────────────────────────────────────────────
+async function preencherFormulario() {
+  const config = await api('/config');
+  if (!config) return;
+  configGlobal = config;
+
+  // Data mínima = hoje
+  const t = new Date();
+  document.getElementById('f-data').min = t.toISOString().split('T')[0];
+  document.getElementById('f-data').value = t.toISOString().split('T')[0];
+
+  // Barbeiros
+  const selBarb = document.getElementById('f-barbeiro');
+  selBarb.innerHTML = (config.barbeiros||['Barbeiro']).map(b=>`<option>${b}</option>`).join('');
+
+  // Serviços
+  const selServ = document.getElementById('f-servico');
+  selServ.innerHTML = (config.servicos||[]).map(s=>`<option value="${s.nome}">${s.nome} — ${s.duracao}min · R$${s.preco}</option>`).join('');
+
+  // Horários (inicial)
+  carregarHorarios();
+
+  // Listeners para preview
+  ['f-nome','f-data','f-hora','f-servico','f-barbeiro'].forEach(id => {
+    document.getElementById(id)?.addEventListener('input', atualizarPreview);
+    document.getElementById(id)?.addEventListener('change', atualizarPreview);
+  });
+  document.getElementById('f-data')?.addEventListener('change', carregarHorarios);
+
+  atualizarPreview();
+}
+
+async function carregarHorarios() {
+  const data = document.getElementById('f-data').value;
+  if (!data) return;
+  const d = new Date(data+'T12:00:00');
+  const dStr = `${pad(d.getDate())}/${pad(d.getMonth()+1)}/${d.getFullYear()}`;
+  const disp = await api(`/disponibilidade?data=${dStr}`);
+  const selHora = document.getElementById('f-hora');
+  if (disp) {
+    selHora.innerHTML = disp.disponiveis.length
+      ? disp.disponiveis.map(h=>`<option>${h}</option>`).join('')
+      : '<option value="">Sem horários disponíveis</option>';
+  } else {
+    // Fallback offline
+    selHora.innerHTML = ['09:00','09:30','10:00','10:30','11:00','11:30','13:00','14:00','15:00','16:00','17:00','17:30'].map(h=>`<option>${h}</option>`).join('');
+  }
+  atualizarPreview();
+}
+
+function atualizarPreview() {
+  const nome  = document.getElementById('f-nome').value || 'Cliente';
+  const dataV = document.getElementById('f-data').value;
+  const hora  = document.getElementById('f-hora').value || '09:00';
+  const serv  = document.getElementById('f-servico').value || 'Serviço';
+  const barb  = document.getElementById('f-barbeiro').value || 'Barbeiro';
+  const nomeBarbearia = configGlobal ? (localStorage.getItem('barbearia_nome')||'Barbearia') : 'Barbearia';
+  let dataFmt = 'Data';
+  if (dataV) {
+    const d = new Date(dataV+'T12:00:00');
+    dataFmt = `${pad(d.getDate())}/${pad(d.getMonth()+1)}/${d.getFullYear()}`;
+  }
+  document.getElementById('wa-preview-text').innerHTML =
+    `Olá, <strong>${nome}</strong>! 👋\n\nSeu agendamento na <strong>${nomeBarbearia}</strong> foi criado:\n\n📅 <strong>${dataFmt}</strong> às <strong>${hora}</strong>\n✂️ ${serv}\n💈 ${barb}\n\nResponda <strong>SIM</strong> para confirmar ou <strong>NÃO</strong> para cancelar.\n\nSe não responder em 4h, o horário será liberado automaticamente. 😊`;
+}
+
+async function criarAgendamento() {
+  const nome  = document.getElementById('f-nome').value.trim();
+  const tel   = document.getElementById('f-tel').value.trim();
+  const dataV = document.getElementById('f-data').value;
+  const hora  = document.getElementById('f-hora').value;
+  const serv  = document.getElementById('f-servico').value;
+  const barb  = document.getElementById('f-barbeiro').value;
+
+  if (!nome || !tel || !dataV || !hora) { toast('Preencha todos os campos', false); return; }
+
+  const d = new Date(dataV+'T12:00:00');
+  const dataFmt = `${pad(d.getDate())}/${pad(d.getMonth()+1)}/${d.getFullYear()}`;
+
+  const btn = document.getElementById('btn-agendar');
+  btn.disabled = true;
+  btn.innerHTML = '<span class="spinner"></span> Enviando...';
+
+  const res = await api('/agendamentos', {
+    method: 'POST',
+    body: JSON.stringify({ nome, telefone: tel, data: dataFmt, hora, servico: serv, barbeiro: barb })
+  });
+
+  btn.disabled = false;
+  btn.innerHTML = '<i class="ti ti-send"></i>Confirmar e enviar WhatsApp';
+
+  if (res) {
+    toast(res.whatsapp?.ok ? '✓ Agendado! WhatsApp enviado.' : '✓ Agendado! (WhatsApp: verifique config)');
+    document.getElementById('f-nome').value = '';
+    document.getElementById('f-tel').value = '';
+    atualizarPreview();
+    setTimeout(() => showTab('agenda'), 1500);
+  } else {
+    toast('Erro ao criar agendamento — API offline', false);
+  }
+}
+
+// ── AUTOMAÇÕES ────────────────────────────────────────────────────────────────
+async function carregarToggles() {
+  const config = await api('/config');
+  if (!config?.lembretes) return;
+  document.getElementById('tog-confirmacao').checked = config.lembretes.confirmacao !== false;
+  document.getElementById('tog-h24').checked          = config.lembretes.h24 !== false;
+  document.getElementById('tog-h2').checked           = config.lembretes.h2 !== false;
+  document.getElementById('tog-liberar').checked      = config.lembretes.liberarSemConfirmacao !== false;
+  document.getElementById('tog-espera').checked       = !!config.lembretes.listaEspera;
+}
+
+async function salvarAutomacoes() {
+  const config = await api('/config') || {};
+  config.lembretes = {
+    confirmacao:          document.getElementById('tog-confirmacao').checked,
+    h24:                  document.getElementById('tog-h24').checked,
+    h2:                   document.getElementById('tog-h2').checked,
+    liberarSemConfirmacao:document.getElementById('tog-liberar').checked,
+    listaEspera:          document.getElementById('tog-espera').checked,
+  };
+  const res = await api('/config', { method:'PUT', body: JSON.stringify(config) });
+  res ? toast('Automações salvas!') : toast('Erro ao salvar', false);
+}
+
+// ── CONFIG ────────────────────────────────────────────────────────────────────
+async function carregarConfigForm() {
+  const config = await api('/config');
+  if (!config) return;
+  document.getElementById('cfg-abertura').value  = config.abertura  || '09:00';
+  document.getElementById('cfg-fechamento').value = config.fechamento || '18:00';
+  document.getElementById('cfg-slot').value = String(config.slotMinutos || 30);
+}
+
+async function salvarConfig() {
+  const config = await api('/config') || {};
+  config.abertura     = document.getElementById('cfg-abertura').value;
+  config.fechamento   = document.getElementById('cfg-fechamento').value;
+  config.slotMinutos  = parseInt(document.getElementById('cfg-slot').value);
+  const res = await api('/config', { method:'PUT', body: JSON.stringify(config) });
+  res ? toast('Configurações salvas!') : toast('Erro ao salvar', false);
+}
+
+function salvarApiUrl() {
+  API = document.getElementById('cfg-api-url').value.trim().replace(/\/$/, '');
+  localStorage.setItem('barbearia_api', API);
+  toast('URL salva!');
+  checarStatus();
+}
+
+async function testarConexao() {
+  const data = await api('/stats');
+  data ? toast('Conexão OK! API online.') : toast('API offline — verifique o backend', false);
+  checarStatus();
+}
+
+// ── INIT ─────────────────────────────────────────────────────────────────────
+async function init() {
+  checarStatus();
+  setInterval(checarStatus, 30000);
+  carregarStats();
+  carregarTimeline();
+  preencherFormulario();
+
+  const nome = localStorage.getItem('barbearia_nome') || 'Barbearia';
+  document.getElementById('sidebar-nome').textContent = nome;
+}
+
+init();
+</script>
+</body>
+</html>
